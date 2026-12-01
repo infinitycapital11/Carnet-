@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#38aee8">
+<title>Carnet de gestion de ma boutique</title>
+<style>
+:root{--g:#087fb8;--g2:#159bd3;--bg:#edf8ff;--ink:#153247;--muted:#5d7788;--line:#cfe8f5;--red:#b43e3e;--gold:#93610b}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+header{background:linear-gradient(125deg,#0876ad,#55c4f2);color:white;padding:23px 15px 27px}header h1{margin:0 0 5px;font-size:24px}header p{margin:0;color:#e0eee7;font-size:14px}.wrap{max-width:1120px;margin:auto;padding:0 14px}main{padding-top:14px;padding-bottom:35px}
+nav{display:flex;gap:8px;overflow-x:auto;padding:3px 0 13px}nav button{white-space:nowrap;background:#dff3ff;color:var(--g)}nav button.active{background:var(--g);color:white}
+.cards{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px}.card,.panel{background:white;border:1px solid var(--line);border-radius:14px;padding:15px;box-shadow:0 3px 12px #173f3508}.metric small{display:block;color:var(--muted);font-size:12px;min-height:32px;margin-bottom:6px}.metric strong{font-size:20px;overflow-wrap:anywhere}.green{color:var(--g2)}.red{color:var(--red)}.gold{color:var(--gold)}
+.panel{margin-top:13px}h2{font-size:18px;margin:0 0 13px}h3{font-size:15px;margin:17px 0 9px}.grid{display:grid;grid-template-columns:minmax(260px,.9fr) minmax(0,1.35fr);gap:13px}.field{margin-bottom:11px}label{display:block;font-size:13px;font-weight:700;margin-bottom:5px}
+input,select,textarea{width:100%;border:1px solid #b9dceb;border-radius:9px;padding:11px 12px;background:white;color:var(--ink);font:inherit;min-width:0}textarea{min-height:65px}.row{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+button{border:0;border-radius:9px;padding:10px 13px;background:var(--g2);color:white;font-weight:750;cursor:pointer;font-size:14px}button.secondary{background:#e1f4ff;color:var(--g)}button.danger{background:#fff0f0;color:var(--red)}button:disabled{opacity:.45;cursor:not-allowed}
+.actions{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.tablewrap{overflow-x:auto}table{width:100%;border-collapse:collapse;min-width:590px;font-size:13px}th,td{padding:9px 7px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}th{font-size:12px;color:var(--muted)}.empty{text-align:center;color:var(--muted);padding:20px}.hint{font-size:12px;color:var(--muted);line-height:1.5}.hidden{display:none!important}.summaryline{display:flex;justify-content:space-between;gap:12px;padding:9px 0;border-bottom:1px solid var(--line)}.summaryline:last-child{border:0}.tag{display:inline-block;border-radius:20px;padding:3px 8px;background:#fff2dc;color:#895807;font-size:11px;font-weight:750}
+footer{text-align:center;color:var(--muted);font-size:12px;padding:20px}
+@media(max-width:760px){.cards{grid-template-columns:repeat(2,minmax(0,1fr))}.grid{grid-template-columns:1fr}.metric strong{font-size:18px}}
+@media(max-width:390px){.row{grid-template-columns:1fr}.card,.panel{padding:12px}.cards{gap:7px}}
+
+.client-link{display:inline;border:0;background:transparent;color:#087fb8;padding:4px 2px;font:inherit;font-weight:800;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+.client-link:active{color:#055b83}
+</style></head>
+<body>
+<header><div class="wrap"><h1>👕 Carnet de gestion de ma boutique</h1><p>Suivi des marchandises, des ventes, des clients et de l'argent.</p></div></header>
+<main class="wrap">
+<nav>
+<button class="active" data-page="bilan">📊 Bilan</button>
+<button data-page="entrees">📥 Entrées</button>
+<button data-page="sorties">📤 Sorties et ventes</button>
+<button data-page="dettes">🤝 Dettes des clients</button>
+<button data-page="stock">👚 Stock</button>
+<button data-page="reglages">⚙️ Réglages</button>
+</nav>
+<section id="bilan">
+<div class="cards">
+<div class="card metric"><small>Valeur du stock au prix d'achat</small><strong id="stockValue">0 FC</strong></div>
+<div class="card metric"><small>Nombre de vêtements en stock</small><strong id="stockQty">0</strong></div>
+<div class="card metric"><small>Total des ventes</small><strong id="salesTotal" class="green">0 FC</strong></div>
+<div class="card metric"><small>Total des dettes des clients</small><strong id="debtTotal" class="gold">0 FC</strong></div>
+</div>
+<div class="cards" style="margin-top:9px">
+<div class="card metric"><small>Total des achats de marchandises</small><strong id="purchasesTotal">0 FC</strong></div>
+<div class="card metric"><small>Argent réellement encaissé</small><strong id="cashTotal" class="green">0 FC</strong></div>
+<div class="card metric"><small>Bénéfice estimé sur les ventes</small><strong id="profitTotal">0 FC</strong></div>
+<div class="card metric"><small>Nombre de clients endettés</small><strong id="debtorCount">0</strong></div>
+</div>
+<div class="panel">
+<div class="actions" style="justify-content:space-between"><h2 style="margin:0">Résumé de la boutique</h2><button class="secondary" id="export">Télécharger le bilan (CSV)</button></div>
+<div class="summaryline"><span>Valeur du stock</span><b id="sumStock">0 FC</b></div>
+<div class="summaryline"><span>Total des ventes</span><b id="sumSales">0 FC</b></div>
+<div class="summaryline"><span>Dettes restant à récupérer</span><b id="sumDebt">0 FC</b></div>
+<div class="summaryline"><span>Bénéfice estimé</span><b id="sumProfit">0 FC</b></div>
+<p class="hint">Le bénéfice estimé correspond au prix de vente moins le coût d'achat des vêtements vendus. Les dettes ne sont pas comptées comme de l'argent encaissé.</p>
+<hr><div id="lowStock"></div>
+</div></section>
+
+<section id="entrees" class="hidden"><div class="grid">
+<div class="panel"><h2>📥 Enregistrer une entrée de marchandises</h2>
+<form id="inForm">
+<div class="field"><label>Nom du vêtement ou de l'article</label><input id="inName" required maxlength="80" placeholder="Ex. Pantalon homme"></div>
+<div class="row"><div class="field"><label>Quantité achetée</label><input id="inQty" type="number" min="1" step="1" required></div><div class="field"><label>Prix d'achat par pièce</label><input id="inCost" type="number" min="0" step="any" required></div></div>
+<div class="row"><div class="field"><label>Prix de vente par pièce</label><input id="inPrice" type="number" min="0" step="any" required></div><div class="field"><label>Date d'achat</label><input id="inDate" type="date" required></div></div>
+<div class="field"><label>Nom du fournisseur ou remarque</label><input id="inNote" maxlength="100" placeholder="Facultatif"></div>
+<button type="submit">Enregistrer l'entrée</button></form>
+<p class="hint">Si le vêtement existe déjà, la nouvelle quantité sera ajoutée au stock.</p></div>
+<div class="panel"><h2>Historique des entrées</h2><div class="tablewrap"><table><thead><tr><th>Date</th><th>Article</th><th>Quantité</th><th>Prix d'achat / pièce</th><th>Total</th></tr></thead><tbody id="inRows"></tbody></table></div><div id="inEmpty" class="empty">Aucune entrée enregistrée.</div></div>
+</div></section>
+
+<section id="sorties" class="hidden"><div class="grid">
+<div class="panel"><h2>📤 Enregistrer une vente ou une sortie</h2>
+<form id="outForm">
+<div class="field"><label>Vêtement vendu</label><select id="outProduct" required></select></div>
+<div class="row"><div class="field"><label>Quantité vendue</label><input id="outQty" type="number" min="1" step="1" required></div><div class="field"><label>Prix de vente par pièce</label><input id="outPrice" type="number" min="0" step="any" required></div></div>
+<div class="row"><div class="field"><label>Nom du client</label><input id="outCustomer" maxlength="80" placeholder="Nom de la personne"></div><div class="field"><label>Date de vente</label><input id="outDate" type="date" required></div></div>
+<div class="field"><label>Avance / montant déjà payé aujourd’hui</label><input id="outPaid" type="number" min="0" step="any" value="0" required><p class="hint">Inscris ici l’argent que le client te donne maintenant, même s’il ne paie qu’une partie.</p></div><div class="panel sale-preview" style="background:#edf8ff;border:1px solid #b9dceb;padding:12px;border-radius:12px;margin:10px 0"><b>Résumé de la vente</b><p>Total à payer : <strong id="saleTotalPreview">0</strong></p><p>Avance reçue : <strong id="salePaidPreview">0</strong></p><p>Reste à payer : <strong id="saleDuePreview">0</strong></p></div>
+<div class="field"><label>Remarque (couleur, taille, etc.)</label><input id="outNote" maxlength="100"></div>
+<button type="submit">Enregistrer la vente</button>
+<p class="hint">Si le client paie seulement une avance, enregistre la vente ici : le reste sera automatiquement ajouté à sa dette. Tu n’as pas besoin de créer une deuxième dette manuellement pour cette vente.</p>
+</form></div>
+<div class="panel"><h2>Historique des sorties et ventes</h2><div class="tablewrap"><table><thead><tr><th>Date</th><th>Article</th><th>Qté</th><th>Client</th><th>Total</th><th>Payé</th><th>Reste dû</th></tr></thead><tbody id="outRows"></tbody></table></div><div id="outEmpty" class="empty">Aucune vente enregistrée.</div></div>
+</div></section>
+
+<section id="dettes" class="hidden"><div class="grid">
+<div class="panel"><h2>🤝 Enregistrer une dette</h2>
+<form id="manualDebt">
+<div class="field"><label>Nom complet de la personne qui doit</label><input id="manualName" required maxlength="100" placeholder="Ex. Jean Kabeya"></div>
+<div class="row"><div class="field"><label>Montant de la dette</label><input id="manualAmount" type="number" min="0.01" step="any" required></div><div class="field"><label>Date de la dette</label><input id="manualDate" type="date" required></div></div>
+<div class="field"><label>Vêtement ou raison de la dette</label><input id="manualNote" maxlength="120" placeholder="Ex. Une chemise et un pantalon"></div>
+<button type="submit">Enregistrer cette dette</button></form>
+<hr><h3>Enregistrer un remboursement</h3>
+<form id="payForm"><div class="field"><label>Choisir la personne qui rembourse</label><select id="debtCustomer" required></select></div><div class="field"><label>Montant reçu</label><input id="payAmount" type="number" min="0.01" step="any" required></div><div class="field"><label>Date du remboursement</label><input id="payDate" type="date" required></div><button type="submit">Enregistrer le remboursement</button></form>
+<p class="hint">Tu peux enregistrer autant de personnes que nécessaire. Chaque client reste affiché dans la liste, même après avoir tout payé. Le tableau montre le montant total, les avances et remboursements déjà reçus, puis le reste à payer. Pour enregistrer un paiement, touche directement le nom du client dans la liste : son nom sera automatiquement choisi dans le formulaire de remboursement.</p>
+</div>
+<div class="panel"><h2>Liste de tous les clients et leurs dettes</h2><div class="field"><label>Rechercher un client</label><input id="debtSearch" placeholder="Tape le nom du client..."></div><div class="tablewrap"><table><thead><tr><th>Nom du client</th><th>Montant total</th><th>Déjà avancé / payé</th><th>Reste à payer</th><th>Articles / détails</th></tr></thead><tbody id="debtRows"></tbody></table></div><div id="debtEmpty" class="empty">Aucune dette enregistrée.</div>
+<h3>Historique des remboursements</h3><div class="tablewrap"><table><thead><tr><th>Date</th><th>Personne</th><th>Montant reçu</th></tr></thead><tbody id="payRows"></tbody></table></div><div id="payEmpty" class="empty">Aucun remboursement enregistré.</div></div>
+</div></section>
+
+<section id="stock" class="hidden"><div class="panel"><div class="actions" style="justify-content:space-between"><h2 style="margin:0">👚 État du stock</h2><input id="stockSearch" placeholder="Rechercher un vêtement..." style="max-width:240px"></div><div class="tablewrap"><table><thead><tr><th>Article</th><th>Quantité restante</th><th>Prix d'achat / pièce</th><th>Prix de vente / pièce</th><th>Valeur totale</th></tr></thead><tbody id="stockRows"></tbody></table></div><div id="stockEmpty" class="empty">Aucun vêtement en stock. Enregistre une entrée de marchandises.</div></div></section>
+
+<section id="reglages" class="hidden"><div class="panel"><h2>⚙️ Réglages</h2><div class="field"><label>Monnaie utilisée dans le carnet</label><select id="currency"><option value="CDF">Franc congolais (FC)</option><option value="USD">Dollar américain ($)</option></select></div><p class="hint">Utilise une seule monnaie pour toutes les opérations. Changer la monnaie modifie l'affichage, mais ne convertit pas les montants déjà enregistrés.</p><button id="saveSettings">Enregistrer les réglages</button><p id="settingsMsg" class="hint"></p><p id="cloudStatus" class="hint">Connexion au cloud en préparation…</p><hr><h3>Copie de sécurité</h3><p class="hint">Les données restent dans le navigateur de cet appareil. Télécharge régulièrement une copie de ton carnet pour ne pas perdre tes informations.</p><button class="secondary" id="export2">Télécharger une copie du carnet (CSV)</button>
+<hr><h3>Sauvegarder et restaurer le carnet</h3>
+<p class="hint">Télécharge une sauvegarde complète en JSON pour conserver toutes tes données. Pour récupérer tes données sur ce téléphone ou un autre appareil, sélectionne le fichier de sauvegarde que tu as téléchargé.</p>
+<div class="actions">
+<button id="backupJSON">Télécharger la sauvegarde complète</button>
+<button type="button" class="secondary" id="chooseRestore">Restaurer une sauvegarde</button>
+<input id="restoreFile" type="file" accept=".json,application/json" class="hidden">
+</div>
+<p id="restoreMsg" class="hint" role="status"></p>
+<hr><h3>Supprimer toutes les données</h3>
+<p class="hint">Cette action efface définitivement les articles, les entrées, les ventes, les dettes, les remboursements et les réglages enregistrés dans ce navigateur. Télécharge d’abord une sauvegarde si tu souhaites pouvoir les récupérer.</p>
+<button type="button" class="danger" id="deleteAll">Supprimer toutes les données</button>
+</div></section>
+</main>
+<footer>Carnet de gestion de ma boutique — Entrées, sorties, dettes, stock et bilan.</footer>
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js";
+import { getAuth, signInAnonymously, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js";
+import { getFirestore, doc, getDoc, setDoc } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
+
+const firebaseConfig = {
+  apiKey: "AIzaSyD06mndpQSgqR84R4ylEJ_9cO3Zz_tQuyw",
+  authDomain: "carnet-d163c.firebaseapp.com",
+  projectId: "carnet-d163c",
+  storageBucket: "carnet-d163c.firebasestorage.app",
+  messagingSenderId: "389626433484",
+  appId: "1:389626433484:web:2d2bc2d715a0185af99769"
+};
+const firebaseApp = initializeApp(firebaseConfig);
+const auth = getAuth(firebaseApp);
+const db = getFirestore(firebaseApp);
+let cloudDocRef = null;
+let cloudReady = false;
+
+'use strict';
+const KEY='carnet_boutique_fr_final_v4';
+let s={products:[],ins:[],outs:[],debts:[],payments:[],currency:'CDF'};
+const $=id=>document.getElementById(id);
+const today=()=>new Date().toISOString().slice(0,10);
+['inDate','outDate','payDate','manualDate'].forEach(id=>$(id).value=today());
+function load(){try{const v=JSON.parse(localStorage.getItem(KEY)||'null');if(v)s={...s,...v}}catch(e){console.warn('Lecture des données impossible',e)}}
+function persist(){
+ try{localStorage.setItem(KEY,JSON.stringify(s));}
+ catch(e){alert("Impossible d'enregistrer localement. Vérifie l'espace disponible sur ton téléphone.");return false}
+ if(cloudReady && cloudDocRef){
+   setDoc(cloudDocRef,{data:s,updatedAt:new Date().toISOString()})
+    .then(()=>{if($('cloudStatus'))$('cloudStatus').textContent='☁️ Données synchronisées avec Firebase.';})
+    .catch(err=>{console.error(err);if($('cloudStatus'))$('cloudStatus').textContent='⚠️ Sauvegarde locale effectuée, mais synchronisation Firebase impossible. Vérifie les règles Firestore.';});
+ }
+ return true;
+}
+function save(){if(persist())render()}
+function fmt(n){return new Intl.NumberFormat('fr-FR',{style:'currency',currency:s.currency,maximumFractionDigits:s.currency==='CDF'?0:2}).format(Number(n)||0)}
+function esc(v){return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function sum(a,f){return a.reduce((n,x)=>n+f(x),0)}
+function debtFor(name){let k=name.trim().toLocaleLowerCase('fr');return sum(s.debts.filter(d=>d.customer.trim().toLocaleLowerCase('fr')===k),d=>d.amount)-sum(s.payments.filter(p=>p.customer.trim().toLocaleLowerCase('fr')===k),p=>p.amount)}
+function render(){
+ const qty=sum(s.products,p=>p.qty),stock=sum(s.products,p=>p.qty*p.cost),sales=sum(s.outs,o=>o.total),purchases=sum(s.ins,x=>x.qty*x.cost),debt=sum(s.debts,d=>d.amount)-sum(s.debts,d=>Number(d.advance)||0)-sum(s.payments,p=>p.amount),cash=sum(s.outs,o=>o.paid)+sum(s.payments,p=>p.amount),profit=sum(s.outs,o=>o.total-o.qty*o.cost);
+ const put=(id,v)=>$(id).textContent=v;
+ put('stockValue',fmt(stock));put('stockQty',qty);put('salesTotal',fmt(sales));put('debtTotal',fmt(debt));put('purchasesTotal',fmt(purchases));put('cashTotal',fmt(cash));put('profitTotal',fmt(profit));
+ put('sumStock',fmt(stock));put('sumSales',fmt(sales));put('sumDebt',fmt(debt));put('sumProfit',fmt(profit));
+ const names=[...new Set(s.debts.map(d=>d.customer.trim()))].filter(Boolean).sort((a,b)=>a.localeCompare(b,'fr'));
+ put('debtorCount',names.filter(n=>debtFor(n)>0).length);
+ $('lowStock').innerHTML='<b>Vêtements à réapprovisionner (2 pièces ou moins)</b><p class="hint">'+(s.products.filter(p=>p.qty<=2).map(p=>esc(p.name)+' : '+p.qty).join(' • ')||'Aucune alerte de stock.')+'</p>';
+ $('inRows').innerHTML=s.ins.slice().reverse().map(x=>`<tr><td>${esc(x.date)}</td><td>${esc(x.name)}</td><td>${x.qty}</td><td>${fmt(x.cost)}</td><td>${fmt(x.qty*x.cost)}</td></tr>`).join('');$('inEmpty').classList.toggle('hidden',s.ins.length>0);
+ $('outRows').innerHTML=s.outs.slice().reverse().map(x=>`<tr><td>${esc(x.date)}</td><td>${esc(x.name)}</td><td>${x.qty}</td><td>${esc(x.customer||'—')}</td><td>${fmt(x.total)}</td><td>${fmt(x.paid)}</td><td>${fmt(x.total-x.paid)}</td></tr>`).join('');$('outEmpty').classList.toggle('hidden',s.outs.length>0);
+ const debtQuery=($('debtSearch')?.value||'').trim().toLocaleLowerCase('fr');const shownNames=names.filter(n=>n.toLocaleLowerCase('fr').includes(debtQuery));$('debtRows').innerHTML=shownNames.map(n=>{const k=n.toLocaleLowerCase('fr'),ds=s.debts.filter(d=>d.customer.trim().toLocaleLowerCase('fr')===k),total=sum(ds,d=>d.amount),avance=sum(ds,d=>Number(d.advance)||0)+sum(s.payments.filter(p=>p.customer.trim().toLocaleLowerCase('fr')===k),p=>p.amount),reste=debtFor(n);return `<tr><td><button type="button" class="client-link" data-client="${esc(n)}">${esc(n)}</button></td><td>${fmt(total)}</td><td>${fmt(avance)}</td><td class="gold"><b>${fmt(reste)}</b>${reste===0?' <span class="tag">Payé</span>':''}</td><td>${ds.map(d=>esc(d.note||'Dette')).join(', ')}</td></tr>`}).join('');$('debtEmpty').classList.toggle('hidden',shownNames.length>0);
+ $('payRows').innerHTML=s.payments.slice().reverse().map(p=>`<tr><td>${esc(p.date)}</td><td>${esc(p.customer)}</td><td>${fmt(p.amount)}</td></tr>`).join('');$('payEmpty').classList.toggle('hidden',s.payments.length>0);
+ $('stockRows').innerHTML=s.products.filter(p=>p.name.toLocaleLowerCase('fr').includes(($('stockSearch').value||'').toLocaleLowerCase('fr'))).map(p=>`<tr><td><b>${esc(p.name)}</b></td><td>${p.qty}</td><td>${fmt(p.cost)}</td><td>${fmt(p.price)}</td><td>${fmt(p.qty*p.cost)}</td></tr>`).join('');$('stockEmpty').classList.toggle('hidden',s.products.length>0);
+ $('outProduct').innerHTML=s.products.filter(p=>p.qty>0).map(p=>`<option value="${p.id}">${esc(p.name)} — stock : ${p.qty}</option>`).join('')||'<option value="">Aucun vêtement disponible</option>';
+ $('debtCustomer').innerHTML=names.filter(n=>debtFor(n)>0).map(n=>`<option value="${esc(n)}">${esc(n)} — ${fmt(debtFor(n))}</option>`).join('')||'<option value="">Aucune dette en cours</option>';
+ $('currency').value=s.currency;updateSalePreview();
+}
+$('inForm').addEventListener('submit',e=>{e.preventDefault();const name=$('inName').value.trim(),q=Number($('inQty').value),cost=Number($('inCost').value),price=Number($('inPrice').value);if(!name||!Number.isInteger(q)||q<1||!Number.isFinite(cost)||cost<0||!Number.isFinite(price)||price<0)return alert('Vérifie le nom, la quantité et les prix.');let p=s.products.find(x=>x.name.toLocaleLowerCase('fr')===name.toLocaleLowerCase('fr'));if(p){p.cost=(p.cost*p.qty+cost*q)/(p.qty+q);p.price=price;p.qty+=q}else s.products.push({id:Date.now(),name,qty:q,cost,price});s.ins.push({date:$('inDate').value,name,qty:q,cost,note:$('inNote').value.trim()});e.target.reset();$('inDate').value=today();save();alert('Entrée enregistrée et stock mis à jour.');});
+function updateSalePreview(){const qty=Number($('outQty').value)||0;const price=Number($('outPrice').value)||0;const paid=Number($('outPaid').value)||0;const total=Math.max(0,qty*price);$('saleTotalPreview').textContent=fmt(total);$('salePaidPreview').textContent=fmt(paid);$('saleDuePreview').textContent=fmt(Math.max(0,total-paid));}
+['outProduct','outQty','outPrice','outPaid'].forEach(id=>$(id).addEventListener('input',updateSalePreview));
+$('outForm').addEventListener('submit',e=>{e.preventDefault();const p=s.products.find(x=>x.id===Number($('outProduct').value)),q=Number($('outQty').value),price=Number($('outPrice').value),paid=Number($('outPaid').value),customer=$('outCustomer').value.trim(),total=q*price;if(!p||!Number.isInteger(q)||q<1||q>p.qty||!Number.isFinite(price)||price<0||!Number.isFinite(paid)||paid<0||paid>total)return alert('Vérifie le vêtement, la quantité, le prix et le montant payé.');if(total>paid&&!customer)return alert('Écris le nom du client : le montant non payé sera enregistré comme une dette.');p.qty-=q;s.outs.push({date:$('outDate').value,id:p.id,name:p.name,qty:q,price,cost:p.cost,total,paid,customer,note:$('outNote').value.trim()});if(total>paid)s.debts.push({customer,amount:total-paid,date:$('outDate').value,note:p.name+' × '+q});e.target.reset();$('outDate').value=today();$('outPaid').value='0';save();alert('Vente enregistrée et stock diminué.');});
+$('manualDebt').addEventListener('submit',e=>{e.preventDefault();const customer=$('manualName').value.trim(),amount=Number($('manualAmount').value);if(!customer||!Number.isFinite(amount)||amount<=0)return alert('Écris le nom de la personne et un montant valide.');s.debts.push({customer,amount,date:$('manualDate').value,note:$('manualNote').value.trim()||'Dette'});e.target.reset();$('manualDate').value=today();save();alert('Dette enregistrée au nom de '+customer+'.');});
+$('payForm').addEventListener('submit',e=>{e.preventDefault();const customer=$('debtCustomer').value,amount=Number($('payAmount').value);if(!customer||!Number.isFinite(amount)||amount<=0||amount>debtFor(customer))return alert('Choisis une personne et indique un montant valide, inférieur ou égal à sa dette.');s.payments.push({customer,amount,date:$('payDate').value});e.target.reset();$('payDate').value=today();save();alert('Remboursement enregistré. La dette restante a été recalculée.');});
+document.querySelectorAll('nav button').forEach(b=>b.addEventListener('click',()=>{document.querySelectorAll('nav button').forEach(x=>x.classList.toggle('active',x===b));['bilan','entrees','sorties','dettes','stock','reglages'].forEach(id=>$(id).classList.toggle('hidden',id!==b.dataset.page));render()}));
+
+$('debtRows').addEventListener('click',e=>{const b=e.target.closest('[data-client]');if(!b)return;const name=b.dataset.client;const option=[...$('debtCustomer').options].find(o=>o.value===name);if(!option){alert('Ce client n’a plus de dette à rembourser.');return;}$('debtCustomer').value=name;$('payAmount').focus();$('payForm').scrollIntoView({behavior:'smooth',block:'center'});});
+$('stockSearch').addEventListener('input',render);if($('debtSearch'))$('debtSearch').addEventListener('input',render);
+function exportCSV(){const rows=[['TYPE','DATE','ARTICLE OU PERSONNE','QUANTITE','MONTANT','DETAIL'],...s.ins.map(x=>['ENTREE',x.date,x.name,x.qty,x.qty*x.cost,'Prix achat unitaire : '+x.cost]),...s.outs.map(x=>['VENTE',x.date,x.name,x.qty,x.total,'Client : '+x.customer+' ; payé : '+x.paid+' ; reste : '+(x.total-x.paid)]),...s.debts.map(x=>['DETTE',x.date,x.customer,'',x.amount,x.note]),...s.payments.map(x=>['REMBOURSEMENT',x.date,x.customer,'',x.amount,'Paiement reçu'])];const csv=rows.map(r=>r.map(v=>'"'+String(v??'').replace(/"/g,'""')+'"').join(';')).join('\r\n');const blob=new Blob(['\ufeff'+csv],{type:'text/csv;charset=utf-8'});const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download='carnet-boutique.csv';document.body.appendChild(a);a.click();a.remove();URL.revokeObjectURL(url);}
+$('export').addEventListener('click',exportCSV);$('export2').addEventListener('click',exportCSV);
+$('saveSettings').addEventListener('click',()=>{s.currency=$('currency').value;if(persist()){render();$('settingsMsg').textContent='Réglages enregistrés.';}});
+// Sauvegarde complète au format JSON
+$('backupJSON').addEventListener('click',()=>{
+ const payload={app:'Carnet de gestion de ma boutique',version:1,exportedAt:new Date().toISOString(),data:s};
+ const blob=new Blob([JSON.stringify(payload,null,2)],{type:'application/json;charset=utf-8'});
+ const url=URL.createObjectURL(blob),a=document.createElement('a');
+ a.href=url;a.download='sauvegarde-carnet-boutique-'+today()+'.json';
+ document.body.appendChild(a);a.click();a.remove();URL.revokeObjectURL(url);
+ $('restoreMsg').textContent='Sauvegarde complète téléchargée.';
+});
+$('chooseRestore').addEventListener('click',()=>$('restoreFile').click());
+$('restoreFile').addEventListener('change',async e=>{
+ const file=e.target.files&&e.target.files[0];if(!file)return;
+ try{
+  const parsed=JSON.parse(await file.text());
+  const data=parsed&&parsed.data?parsed.data:parsed;
+  const valid=data&&Array.isArray(data.products)&&Array.isArray(data.ins)&&Array.isArray(data.outs)&&Array.isArray(data.debts)&&Array.isArray(data.payments)&&['CDF','USD'].includes(data.currency);
+  if(!valid)throw new Error('format');
+  if(!confirm('Restaurer cette sauvegarde ? Les données actuellement présentes seront remplacées par celles du fichier.'))return;
+  s={products:data.products,ins:data.ins,outs:data.outs,debts:data.debts,payments:data.payments,currency:data.currency};
+  if(persist()){render();$('restoreMsg').textContent='Sauvegarde restaurée avec succès.';alert('Tes données ont été restaurées.');}
+ }catch(err){alert('Impossible de restaurer ce fichier. Choisis une sauvegarde JSON créée par ce carnet.');}
+ finally{e.target.value='';}
+});
+$('deleteAll').addEventListener('click',()=>{
+ if(!confirm('ATTENTION : veux-tu vraiment supprimer toutes les données du carnet ? Cette action est définitive.'))return;
+ if(!confirm('Dernière confirmation : les articles, ventes, entrées, dettes et remboursements seront effacés. Continuer ?'))return;
+ s={products:[],ins:[],outs:[],debts:[],payments:[],currency:'CDF'};
+ try{localStorage.removeItem(KEY);persist();render();$('settingsMsg').textContent='Toutes les données ont été supprimées.';$('restoreMsg').textContent='Le carnet est maintenant vide.';alert('Toutes les données ont été supprimées.');}
+ catch(err){alert('La suppression a rencontré un problème.');}
+});
+// Démarrage : les données locales restent visibles même si Internet/Firebase est indisponible.
+load();render();
+(async function connectFirebase(){
+ const status=$('cloudStatus');
+ try{
+   if(status)status.textContent='☁️ Connexion sécurisée à Firebase…';
+   const credential=await signInAnonymously(auth);
+   const uid=credential.user.uid;
+   cloudDocRef=doc(db,'users',uid,'carnet','principal');
+   const snap=await getDoc(cloudDocRef);
+   if(snap.exists() && snap.data().data){
+     const cloudData=snap.data().data;
+     if(Array.isArray(cloudData.products)&&Array.isArray(cloudData.ins)&&Array.isArray(cloudData.outs)&&Array.isArray(cloudData.debts)&&Array.isArray(cloudData.payments)&&['CDF','USD'].includes(cloudData.currency)){
+       s={products:cloudData.products,ins:cloudData.ins,outs:cloudData.outs,debts:cloudData.debts,payments:cloudData.payments,currency:cloudData.currency};
+       localStorage.setItem(KEY,JSON.stringify(s));
+       render();
+     }
+   }else{
+     await setDoc(cloudDocRef,{data:s,updatedAt:new Date().toISOString()});
+   }
+   cloudReady=true;
+   if(status)status.textContent='☁️ Firebase connecté : synchronisation automatique activée.';
+ }catch(err){
+   console.error('Firebase:',err);
+   cloudReady=false;
+   if(status)status.textContent='⚠️ Mode local : active Connexion anonyme dans Firebase Authentication et vérifie les règles Firestore pour activer le cloud.';
+ }
+})();
+</script></body></html>
